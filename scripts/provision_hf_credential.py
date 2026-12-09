@@ -110,7 +110,7 @@ def provision(value):
         or value == "hf_scummhd_queen_unconfigured_invalid"
     ):
         raise ValueError("Invalid input format")
-    cli = Path.home() / ".config/infisical/cli/0.44.13/infisical"
+    cli = Path.home() / ".config/infisical/cli/0.45.14/infisical"
     result = subprocess.run(
         [
             str(cli),

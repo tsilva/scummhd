@@ -58,7 +58,8 @@ uv --config-file uv.toml run --locked python -m scummhd select --subtitles no --
 ```
 
 Similarity grouping selects a diverse subset without deleting originals.
-Cropping remains a later preprocessing step.
+Optional `export-hf --crop-game-view` preprocessing removes ScummWEB padding and
+buttons using reviewed capture layouts, preserving originals and the game's UI.
 
 Prepare images and labels for optional Hub storage with the
 [Hugging Face export guide](docs/huggingface.md). The exporter defaults to similarity

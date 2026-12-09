@@ -159,6 +159,13 @@ class CurationTests(unittest.TestCase):
         self.assertTrue(all(json.loads(line)['has_subtitles'] is None
                             for line in (output / 'images/metadata.jsonl').read_text().splitlines()))
 
+    def test_crop_export_rejects_unreviewed_layout_before_creating_output(self):
+        dedupe(self.dataset, 0, 6)
+        output = self.root / 'unsupported-crop-export'
+        with self.assertRaisesRegex(ValueError, 'No reviewed'):
+            export_dataset(self.dataset, output, crop_game_view=True)
+        self.assertFalse(output.exists())
+
 
 if __name__ == '__main__':
     unittest.main()

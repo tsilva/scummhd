@@ -21,8 +21,35 @@ whose labels remain unknown unless they were separately reviewed.
 Metadata includes frame hashes, dimensions, `has_subtitles`, `is_cutscene`,
 `is_representative`, similarity groups, reviewer type, method and policy version.
 It excludes local source paths, session/action IDs, transcripts and detailed
-review notes. The two content labels are boolean or null. No label propagation,
-cropping, generated targets or train/validation/test assignment is performed.
+review notes. The two content labels are boolean or null. The default export
+preserves original bytes. No label propagation, generated targets or automatic
+train/validation/test assignment is performed.
+
+### Game-only crops
+
+```sh
+uv --config-file uv.toml run --locked python -m scummhd export-hf --crop-game-view --output data/huggingface/queen-cropped-v2
+```
+
+This opt-in profile supports the reviewed Queen capture layouts: 960×720
+AgentSCUMM JPEGs are cropped to `[153, 115, 806, 605]`, producing 653×490
+lossless PNGs; 640×480 catalog PNGs are already game-only and copied unchanged.
+Unknown dimensions/source types fail before an export directory is created.
+Review a new capture layout before reusing a profile, even when its dimensions match.
+
+The fixed rectangle removes external ScummWEB controls and outer padding while
+preserving the game's HUD, subtitles, dialogue choices and intentional black
+regions. It never estimates a crop from brightness, which could cut out dark
+scenes or mis-handle a black transition. Images are neither resized nor repainted;
+PNG encoding preserves the retained decoded pixels, including pre-existing JPEG
+artifacts. Output dimensions are capture dimensions, not native engine resolution.
+
+Processed exports use `cropped/` and add `source_sha256`, source dimensions,
+`crop_box` (left/top/right/bottom, exclusive right/bottom), `crop_applied`,
+`crop_method`, and `image_kind`. `sha256`, width and height describe the output.
+Frame IDs and existing labels stay attached to their source capture, so local
+scene/pilot assignments can be joined by frame ID. The source manifest and images
+are never overwritten. Export and publication receipts remain local.
 
 ## Check the dataset locally
 
@@ -51,7 +78,7 @@ evaluation split selected by ScummHD.
 The selected public dataset is
 [`tsilva/scummhd-queen`](https://huggingface.co/datasets/tsilva/scummhd-queen).
 
-Upload `README.md` and `images/` from the prepared directory after
+Upload `README.md` and `images/` (or `cropped/` for processed exports) after
 reviewing its dataset card and selecting visibility. Use the repository's reviewed
 Hugging Face credential route; no route is provisioned by this exporter. Do not
 use raw keys, login caches, or another project's credentials. A route must also

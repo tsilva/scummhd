@@ -28,7 +28,9 @@ implemented or authorized merely by a collection request.
   agent versus human review provenance and do not spread labels to similar frames.
 - Similarity groups select diverse subsets without deleting originals. Filter
   labels before choosing representatives; keep heuristic groups separate from
-  verified scenes. Cropping is deferred to later preprocessing.
+  verified scenes. `export-hf --crop-game-view` creates lossless game-view
+  derivatives with reviewed capture profiles and source/crop provenance;
+  preserve original captures and reject unknown layouts.
 - Keep all frames unassigned to train/validation/test until scene-aware curation.
   Random frame splitting leaks adjacent frames and repeated backgrounds.
 - Preserve collection-only scope in documentation. Future generated targets
@@ -37,12 +39,36 @@ implemented or authorized merely by a collection request.
   upstream with `git pull --no-rebase`, preserving local work.
 - Use HTTPS with stored `gh` Git authentication. Use the global
   `private-skills_push` workflow for authorized pushes.
-- Use uv and the committed lockfile. Preserve the seven-day release cutoff and
+- Use uv and the committed lockfile. Preserve the 24-hour release cutoff and
   dependency constraints. Do not add exotic package sources without approval.
   Select `--config-file uv.toml` to keep machine-wide package exceptions out of
   the lockfile; keep its cutoff consistent with `pyproject.toml`.
-- Use Brave Stable with the Agents profile through the bundled Browser runtime
-  for browser interactions. Do not launch another browser as a fallback.
+- Follow the global Browser Use and Testing policy for browser/profile selection,
+  runtime setup, and availability.
+
+## Four-frame remaster batches
+
+For a dataset-wide remaster campaign, use
+[$private-skills_remaster-dataset](/Users/tsilva/.agents/skills/private-skills_remaster-dataset/SKILL.md).
+It requires a visual audit excluding all visible text, offers three styles for
+the same four seed frames, waits for the user's choice, then dispatches workers
+with four randomly sampled and shuffled accepted remasters as style references.
+Workers update only assigned generated-image shards alongside originals; the
+coordinator preserves shared metadata, publication checks and scene partitions.
+Subtitle-negative labels alone do not establish eligibility. Creating the skill
+does not authorize starting generation or publishing a dataset campaign.
+
+For explicitly requested standalone remaster generation, use the
+[single-batch procedure](/Users/tsilva/.agents/skills/private-skills_remaster-dataset/references/frame-batch.md)
+in $private-skills_remaster-dataset. The shared skill owns the four-frame procedure.
+ScummHD owns
+frame selection, scene-family partitions and ignored experiment artifacts.
+Give each worker exactly four input paths/IDs and a unique output directory.
+The skill contains the dispatch template, generation instructions and local
+packing/extraction helper. Preserve originals, use pink margins for tolerant
+panel detection, resize only generated crops to source dimensions, and keep
+all generated pairs separate from the original-capture dataset. Matching image
+dimensions does not establish content alignment or approve training targets.
 
 ## Verification
 

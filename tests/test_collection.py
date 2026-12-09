@@ -32,10 +32,10 @@ class CollectionTests(unittest.TestCase):
         project = tomllib.loads((root / "pyproject.toml").read_text())
         config = tomllib.loads((root / "uv.toml").read_text())
         lock = tomllib.loads((root / "uv.lock").read_text())
-        self.assertEqual(config["exclude-newer"], "7 days")
+        self.assertEqual(config["exclude-newer"], "24 hours")
         self.assertEqual(config["exclude-newer"], project["tool"]["uv"]["exclude-newer"])
         self.assertNotIn("exclude-newer-package", lock["options"])
-        self.assertEqual(lock["options"]["exclude-newer-span"], "P7D")
+        self.assertEqual(lock["options"]["exclude-newer-span"], "PT24H")
 
     def image(self, compression=6):
         out = BytesIO()

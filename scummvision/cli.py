@@ -332,6 +332,8 @@ def main(argv=None):
     hub = commands.add_parser("export-hf", help="Prepare a local Hugging Face ImageFolder dataset; never upload")
     hub.add_argument("--output", type=Path, required=True)
     hub.add_argument("--all-frames", action="store_true", help="Include unreviewed nonrepresentatives too")
+    hub.add_argument("--crop-game-view", action="store_true",
+                     help="Use reviewed Queen capture profiles to remove ScummWEB chrome; preserve originals")
     args = parser.parse_args(argv)
     try:
         output = args.dataset.resolve()
@@ -354,7 +356,7 @@ def main(argv=None):
             result = select_frames(output, args.subtitles, args.cutscene, args.diverse, args.output)
         elif args.command == "export-hf":
             from .hf_export import export_dataset
-            result = export_dataset(output, args.output, args.all_frames)
+            result = export_dataset(output, args.output, args.all_frames, args.crop_game_view)
         else:
             result = summarize(read_rows(output), read_json(output / "sources.json"), read_json(output / "quarantine.json"))
     except (ValueError, OSError, KeyError, TypeError, Image.DecompressionBombError) as error:

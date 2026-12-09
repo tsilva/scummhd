@@ -1,2 +1,2 @@
 # Explicit selection isolates this project from machine-wide package exceptions.
-exclude-newer = "7 days"
+exclude-newer = "24 hours"

@@ -6,9 +6,10 @@ import shutil
 
 from .cli import GAME, atomic_write, digest, read_rows, safe_file, verify, write_json
 from .curation import chronology, fingerprint, groups_for
+from .preprocessing import export_game_view, game_view_profile
 
 
-def export_dataset(root: Path, destination: Path, all_frames=False):
+def export_dataset(root: Path, destination: Path, all_frames=False, crop_game_view=False):
     root, destination = root.resolve(), destination.resolve()
     if destination == root or destination.is_relative_to(root / "frames"):
         raise ValueError("Export must not overwrite the source dataset or its images")
@@ -19,6 +20,8 @@ def export_dataset(root: Path, destination: Path, all_frames=False):
     mapping = groups_for(root, rows, required=True)
     representatives = set(mapping.values())
     selected = sorted([row for row in rows if all_frames or row["id"] in representatives], key=chronology)
+    profiles = [game_view_profile(row) for row in selected] if crop_game_view else [None] * len(selected)
+    image_folder = "cropped" if crop_game_view else "images"
     metadata = []
     for row in selected:
         labels = row.get("labels", {})
@@ -38,14 +41,19 @@ def export_dataset(root: Path, destination: Path, all_frames=False):
     sources = [safe_file(root, row["path"]) for row in selected]
     destination.mkdir(parents=True, mode=0o700)
     try:
-        images = destination / "images"
+        images = destination / image_folder
         images.mkdir(mode=0o700)
-        for row, source in zip(selected, sources):
-            target = images / source.name
-            shutil.copyfile(source, target)
-            target.chmod(0o600)
-            if digest(target.read_bytes()) != row["sha256"]:
-                raise ValueError("Exported image checksum mismatch")
+        for row, source, item, profile in zip(selected, sources, metadata, profiles):
+            if crop_game_view:
+                target = images / (source.stem + ".png")
+                item["file_name"] = target.name
+                item.update(export_game_view(source, row, target, profile))
+            else:
+                target = images / source.name
+                shutil.copyfile(source, target)
+                target.chmod(0o600)
+                if digest(target.read_bytes()) != row["sha256"]:
+                    raise ValueError("Exported image checksum mismatch")
         atomic_write(images / "metadata.jsonl", "".join(json.dumps(row, sort_keys=True) + "\n" for row in metadata))
         subtitle_count = sum(row["has_subtitles"] is True for row in metadata)
         cutscene_count = sum(row["is_cutscene"] is True for row in metadata)
@@ -66,7 +74,7 @@ configs:
 - config_name: default
   data_files:
   - split: data
-    path: images/**
+    path: {image_folder}/**
 ---
 
 # ScummHD — Flight of the Amazon Queen
@@ -116,12 +124,23 @@ https://github.com/tsilva/scummhd.
 Game artwork retains its respective rights. The collector's MIT license applies
 to its tooling, not the game images; no separate image-data license is asserted here.
 '''
+        if crop_game_view:
+            cropped_count = sum(item["crop_applied"] for item in metadata)
+            unchanged_count = len(metadata) - cropped_count
+            card = card.replace("Original game captures collected", "Game-view crops of original captures collected")
+            card = card.replace("Images retain their original bytes and SHA-256 hashes. `images/metadata.jsonl`\nprovides the two labels, dimensions, similarity groups and annotation provenance.\nThere are no model-generated enhancements, crops, or train/validation/test assignments.",
+                f"`cropped/metadata.jsonl` provides labels, output dimensions and hashes, similarity\ngroups, annotation provenance, source hashes/dimensions, and crop rectangles.\n{cropped_count} archived browser captures use the reviewed rectangle `[153, 115, 806, 605]`\n(left, top, right, bottom; right/bottom exclusive), producing 653×490 PNGs.\nThe {unchanged_count} 640×480 catalog captures already contain only the game and remain\nbyte-for-byte unchanged. Counts refer to this export.\n\nCropping removes ScummWEB's outer padding and top menu buttons. The game's own\ninventory, verb prompts, dialogue choices, subtitles and intentional black areas\nremain. Fixed capture geometry protects dark scenes and the blank transition;\nthis is not brightness-based trimming or removal of in-game letterboxing.\nCropped PNGs exactly preserve the retained decoded source pixels without\nresizing, repainting or JPEG re-encoding. Existing JPEG artifacts remain.\nThese are processed captures, not native-resolution engine frame dumps.\nThere are no generated enhancements or train/validation/test assignments.")
+            card = card.replace("Browser scaling, JPEG artifacts, player controls and black borders may be present.\nPreprocessing is deferred.",
+                "Browser scaling and pre-existing JPEG artifacts may remain.")
+            card += "\n## Version history\n\nThe original uncropped 159-frame release remains available at Hub revision\n`709fce82e1a11c446385fec17c52ddbafc6f7d1e`. Frame IDs and content labels\nremain unchanged, so existing scene/pilot selections can be joined by frame ID.\n"
         atomic_write(destination / "README.md", card)
         receipt = {"schema_version": 1, "game_id": GAME, "rows": len(metadata),
                    "fully_labeled": complete, "has_subtitles": subtitle_count, "is_cutscene": cutscene_count,
                    "selection": "all_frames" if all_frames else "representatives",
                    "source_inventory_fingerprint": fingerprint(rows),
                    "metadata_sha256": digest((images / "metadata.jsonl").read_bytes()),
+                   "preprocessing": "game_view_crop" if crop_game_view else "none",
+                   "cropped_frames": sum(row.get("crop_applied", False) for row in metadata),
                    "uploaded": False}
         write_json(destination / "export.json", receipt)
         return {**receipt, "directory": str(destination)}

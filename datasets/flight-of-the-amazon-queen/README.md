@@ -71,7 +71,9 @@ member even when the original representative does not match.
 and distances. These are heuristic similarity groups, not verified room/scene
 identities. No original images are deleted. Different dialogue or animation
 states remain available. New imports invalidate old groups until `dedupe` runs
-again. Cropping is deferred to a separate future preprocessing stage.
+again. `export-hf --crop-game-view` optionally creates game-only derivatives
+using reviewed capture layouts. Original files stay unchanged; see the
+[export guide](../../docs/huggingface.md#game-only-crops) for profiles and provenance.
 
 ## Quality limits and next collection
 
@@ -90,7 +92,9 @@ capture time. This bootstrap imports saved captures; continuous recording is not
 implemented. Enhanced targets and model training remain separate future work.
 
 Game artwork belongs to its respective rights holders. The code license grants
-no rights to distribute the images or game data. No dataset license or public
-dataset release is declared.
+no rights to distribute the images or game data; no separate image-data license
+is asserted. The reviewed representative collection is
+[hosted on Hugging Face](https://huggingface.co/datasets/tsilva/scummhd-queen);
+its card describes preprocessing and revision history.
 
 For a portable image-and-label bundle, see [Hugging Face export](../../docs/huggingface.md).
