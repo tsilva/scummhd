@@ -6,6 +6,12 @@
   <!-- repo-tagline:end -->
 </p>
 
+<p align="center">
+  <a href="https://github.com/tsilva/scummhd/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/scummhd/ci.yml?branch=main&amp;label=CI" alt="CI workflow status on main" /></a>
+  <a href="https://github.com/tsilva/scummhd/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/Python-%E2%89%A53.11-blue" alt="Python 3.11 or newer" /></a>
+  <a href="https://github.com/tsilva/scummhd/blob/main/LICENSE"><img src="https://img.shields.io/badge/Tools-MIT-blue" alt="MIT license for project tools" /></a>
+</p>
+
 ScummHD collects original [ScummWEB](https://scummweb.tsilva.eu) frames for visual enhancement research. Browse [159 representative frames from Flight of the Amazon Queen](https://huggingface.co/datasets/tsilva/scummhd-queen) or build a local gallery. The collection preserves original images and provenance. It provides no enhanced targets or trained model.
 
 ## Start a collection
