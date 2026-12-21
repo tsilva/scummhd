@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   secret-scanning:
-    uses: tsilva/.github/.github/workflows/secret-scanning.yml@76f0f5a41cc6ecb8dc37e4764c9b92b722a55502
+    uses: tsilva/.github/.github/workflows/secret-scanning.yml@0fe5660cbfb9aa3b9f701ea30fbdc08b6e043416
 
   test:
     runs-on: ubuntu-latest
